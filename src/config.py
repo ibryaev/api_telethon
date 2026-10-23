@@ -35,4 +35,6 @@ th = TelethonHandlers(
 )
 
 
+CACHE_MAXIMUM_SIZE: int = 10
+
 RE_USERNAME = re_compile(r"^[A-Za-z][A-Za-z0-9_]{3,31}$")

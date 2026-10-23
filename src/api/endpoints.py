@@ -12,6 +12,7 @@ from typedefs import (
 )
 from singleton import get_th
 import utils
+import cache
 
 
 router: APIRouter = APIRouter()
@@ -42,14 +43,12 @@ async def get_user_aiogram(username: str) -> ResultAiogramUser:
 
     https://docs.aiogram.dev/en/latest/api/types/user.html
     """
-    th = get_th()
     username = utils.clear_username(username)
-
     _validate_username(username)
 
-    user = await th.get_user_by_username(username)
-
+    user = await cache.telethon_handlers.get_user_by_username(username)
     _is_result_error(user)
+
     return {
         'id': user.id,
         'is_bot': user.bot,
@@ -65,14 +64,12 @@ async def get_user_id(username: str) -> ResultInt:
     """
     Взамен username'а человека, возвращает только его UID.
     """
-    th = get_th()
     username = utils.clear_username(username)
-
     _validate_username(username)
 
-    user = await th.get_user_by_username(username)
-
+    user = await cache.telethon_handlers.get_user_by_username(username)
     _is_result_error(user)
+
     return {
         'result': user.id
     }
