@@ -18,6 +18,9 @@ API_DOMAIN: str = getenv('API_DOMAIN', '127.0.0.1')
 API_PORT: int = int(getenv('API_PORT', '8000'))
 
 
+CACHE_MAXIMUM_SIZE: int = int(getenv('CACHE_MAXIMUM_SIZE', '7'))
+
+
 _proxy: dict | None = None
 if _PROXY_ADDR and _PROXY_PORT:
     _proxy = {
@@ -34,7 +37,5 @@ th = TelethonHandlers(
     proxy=_proxy
 )
 
-
-CACHE_MAXIMUM_SIZE: int = 10
 
 RE_USERNAME = re_compile(r"^[A-Za-z][A-Za-z0-9_]{3,31}$")
