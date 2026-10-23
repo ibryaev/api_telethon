@@ -1,35 +1,33 @@
 from __future__ import annotations
-from asyncio import run
+from uvicorn import run
+from contextlib import asynccontextmanager
 
-from telethon_handlers import TelethonHandlers
+from fastapi import FastAPI
 
 from config import (
-    TG_API_ID, TG_API_HASH,
-    PROXY_ADDR, PROXY_PORT, PROXY_USERNAME, PROXY_PASSWORD
+    th,
+    API_DOMAIN, API_PORT
 )
+from api import router
 from singleton import set_th
 
 
-_proxy: dict | None = None
-if PROXY_ADDR and PROXY_PORT:
-    _proxy = {
-        'proxy_type': 'socks5',
-        'addr': PROXY_ADDR,
-        'port': PROXY_PORT,
-        'username': PROXY_USERNAME,
-        'password': PROXY_PASSWORD
-    }
-
-
-async def main() -> None:
-    th = TelethonHandlers(
-        api_id=TG_API_ID,
-        api_hash=TG_API_HASH,
-        proxy=_proxy
-    )
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     set_th(th)
+    await th.start()
+    yield
+    await th.disconnect()
 
-    await th.client.start()
 
-if __name__ == "__main__":
-    run(main())
+app = FastAPI(lifespan=lifespan)
+app.include_router(router)
+
+
+if __name__ == '__main__':
+    run(
+        app='main:app',
+        host=API_DOMAIN,
+        port=API_PORT,
+        reload=True
+    )
