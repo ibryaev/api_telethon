@@ -1,9 +1,15 @@
 from __future__ import annotations
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typedefs import HttpError
 
 from telethon import TelegramClient
-from telethon.tl.types import User
-#from telethon.tl.functions.users import GetFullUserRequest
+from telethon.types import User
+from telethon.tl.functions.users import GetFullUserRequest
 from telethon.errors import UsernameNotOccupiedError
+
+from utils import clear_username
 
 
 class TelethonHandlers:
@@ -17,7 +23,7 @@ class TelethonHandlers:
         self._api_hash=api_hash
         self._proxy=proxy
 
-        self.client = TelegramClient(
+        self._client = TelegramClient(
             session='telethon',
             api_id=self._api_id,
             api_hash=self._api_hash,
@@ -25,42 +31,43 @@ class TelethonHandlers:
         )
 
     async def start(self) -> None:
-        await self.client.start()
+        await self._client.start()
 
     async def disconnect(self) -> None:
-        await self.client.disconnect()
+        await self._client.disconnect()
 
 
-    async def get_user_info(self, username: str) -> User:
+    async def get_user_by_username(self, username: str, return_full_info: bool = False) -> User | tuple[User, tuple] | HttpError:
+        """
+        Получение информации о пользователе по его username.
+
+        :param str username: Username искомого пользователя.
+        :param bool return_full_info: Если :code:`True`, то будет совершён дополнительный запрос для получения полной информации об аккаунте.
+        :return User: Базовая информация учётной записи.
+        :return tuple[User, tuple]: Базовая и полная информация об учётной записи.
+        :return HttpError: Возникла ошибка.
+        """
         try:
-            clean_username = username.lstrip('@')
+            username = clear_username(username)
             
             # Основная информация
-            user: User = await self.client.get_entity(clean_username)
-            # Полная информация
-            # full_user = await self.client(GetFullUserRequest(user))
+            user = await self._client.get_entity(username)
 
+            if not isinstance(user, User):
+                return {'error': {'code': 409, 'message': f'Username \'{username}\' isn\'t owned by an user'}}
+
+            if return_full_info:
+                # Полная информация
+                user_full_info = await self._client(GetFullUserRequest(user))
+
+            if return_full_info:
+                return user, user_full_info
             return user
-
-            # Выводим данные в красивом формате
-            print(user)
-            print("\n" + "="*35)
-            print(full_user)
-            # print(f"👤 Информация о @{clean_username}")
-            # print("="*35)
-            # print(f"🆔 ID:           {user.id}")
-            # print(f"👤 Имя:          {user.first_name or 'Не указано'}")
-            # print(f"👥 Фамилия:      {user.last_name or 'Не указана'}")
-            # print(f"🔗 Username:     @{user.username or 'Отсутствует'}")
-            # print(f"📱 Телефон:      {user.phone or 'Скрыт настройками приватности'}")
-            # print(f"⭐ Telegram Premium: {'Да' if user.premium else 'Нет'}")
-            # print(f"✅ Верифицирован:   {'Да' if user.verified else 'Нет'}")
-            # print(f"📝 Био (О себе): {full_user.full_user.about or 'Не указано'}")
-            # print("="*35 + "\n")
             
         except UsernameNotOccupiedError:
-            print(f'\nUsername @{clean_username} не существует или не принадлежит пользователю')
+            return {'error': {'code': 404, 'message': f'Username \'{username}\' doesn\'t exist'}}
         except ValueError:
-            print(f'\nНеверный формат username')
+            return {'error': {'code': 404, 'message': f'Incorrect username format or username \'{username}\' doesn\'t exist'}}
         except Exception as e:
-            print(f'\nПроизошла непредвиденная ошибка: {e}')
+            print(f'Unexpected error - {e}')
+            return {'error': {'code': 500, 'message': f'An unexpected error has occured'}}
