@@ -15,12 +15,20 @@ router: APIRouter = APIRouter()
 
 @router.get('/')
 def ping_server() -> ResultBool:
+    """
+    Проверить работоспособность API.
+    """
     return {
         'result': True
     }
 
 @router.get('/user/{username}/aiogram')
 async def get_user_aiogram(username: str) -> ResultAiogramUser:
+    """
+    Возвращает данные пользователя так, чтобы их сразу можно было распокавать в объект пользователя (:code:`types.User`) в aiogram.
+
+    https://docs.aiogram.dev/en/latest/api/types/user.html
+    """
     th = get_th()
     username = clear_username(username)
 
@@ -40,6 +48,9 @@ async def get_user_aiogram(username: str) -> ResultAiogramUser:
 
 @router.get('/user/{username}/id')
 async def get_user_id(username: str) -> ResultInt:
+    """
+    Взамен username'а человека, возвращает только его UID.
+    """
     th = get_th()
     username = clear_username(username)
 
