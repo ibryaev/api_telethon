@@ -1,15 +1,12 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    from typedefs import (
-        ResultBool, ResultInt,
-        ResultAiogramUser
-    )
+from fastapi import APIRouter, HTTPException
 
-from fastapi import APIRouter
-
-from utils import clear_username
+from typedefs import (
+    ResultBool, ResultInt,
+    ResultAiogramUser
+)
+from utils import clear_username, is_result_error
 from singleton import get_th
 
 
@@ -27,7 +24,10 @@ async def get_user_aiogram(username: str) -> ResultAiogramUser:
     th = get_th()
     username = clear_username(username)
 
-    user = await th.get_user_info(username)
+    user = await th.get_user_by_username(username)
+
+    if is_result_error(user):
+        raise HTTPException(status_code=user['error']['code'], detail=user)
     return {
         'id': user.id,
         'is_bot': user.bot,
@@ -38,12 +38,15 @@ async def get_user_aiogram(username: str) -> ResultAiogramUser:
         'is_premium': user.premium
     }
 
-@router.get('user/{username}/id')
+@router.get('/user/{username}/id')
 async def get_user_id(username: str) -> ResultInt:
     th = get_th()
     username = clear_username(username)
 
-    user = await th.get_user_info(username)
+    user = await th.get_user_by_username(username)
+
+    if is_result_error(user):
+        raise HTTPException(status_code=user['error']['code'], detail=user)
     return {
         'result': user.id
     }
