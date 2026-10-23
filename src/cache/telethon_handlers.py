@@ -14,6 +14,17 @@ _cache_get_user_by_username: dict[str, User | tuple[User, tuple] | HttpError] = 
 
 
 async def get_user_by_username(username: str, return_full_info: bool = False) -> User | tuple[User, tuple] | HttpError:
+    """
+    Получение информации о пользователе по его username.
+
+    **Используется кэширование данных.**
+
+    :param str username: Username искомого пользователя.
+    :param bool return_full_info: Если :code:`True`, то будет совершён дополнительный запрос для получения полной информации об аккаунте.
+    :return User: Базовая информация учётной записи.
+    :return tuple[User, tuple]: Базовая и полная информация об учётной записи.
+    :return HttpError: Возникла ошибка.
+    """
     th = get_th()
 
     # Поиск информации в кэше
@@ -24,7 +35,6 @@ async def get_user_by_username(username: str, return_full_info: bool = False) ->
         elif isinstance(user, tuple) and not return_full_info:
             pass
         else:
-            print('cache was used')
             return _cache_get_user_by_username[username]
 
     user = await th.get_user_by_username(username, return_full_info)
