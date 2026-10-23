@@ -218,3 +218,4 @@ __marimo__/
 
 # api_telethon
 *.session
+*.session-journal
