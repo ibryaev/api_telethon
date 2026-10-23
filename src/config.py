@@ -1,6 +1,7 @@
 from __future__ import annotations
 from dotenv import load_dotenv; load_dotenv()
 from os import getenv
+from re import compile as re_compile
 
 from telethon_handlers import TelethonHandlers
 
@@ -32,3 +33,6 @@ th = TelethonHandlers(
     api_hash=_TG_API_HASH,
     proxy=_proxy
 )
+
+
+RE_USERNAME = re_compile(r"^[A-Za-z][A-Za-z0-9_]{3,31}$")

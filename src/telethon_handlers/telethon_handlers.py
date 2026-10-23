@@ -9,8 +9,6 @@ from telethon.types import User
 from telethon.tl.functions.users import GetFullUserRequest
 from telethon.errors import UsernameNotOccupiedError
 
-from utils import clear_username
-
 
 class TelethonHandlers:
     def __init__(
@@ -48,8 +46,6 @@ class TelethonHandlers:
         :return HttpError: Возникла ошибка.
         """
         try:
-            username = clear_username(username)
-            
             # Основная информация
             user = await self._client.get_entity(username)
 
