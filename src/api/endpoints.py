@@ -38,17 +38,28 @@ def ping_server() -> ResultBool:
 @router.get('/user/{username}')
 async def get_user(username: str) -> ResultUser:
     """
-    Возвращает данные пользователя. Некоторые поля были упрощены, для возможности легко передать их в JSON.
+    Возвращает все стандартные данные пользователя.
+
+    Некоторые поля пришлось упростить, чтобы их можно было передать в JSON:
+    * photo
+    * status
+    * restriction_reason
+    * emoji_status
+    * usernames
+    * stories_max_id
+    * color
+    * profile_color
     """
-    # TODO Дописать в комментарии к функции, какие именно поля были изменены.
     username = utils.clear_username(username)
     _validate_username(username)
 
-    user = await cache.telethon_handlers.get_user_by_username(username)
+    user: User = await cache.telethon_handlers.get_user_by_username(username)
     _is_result_error(user)
 
     def _convert_status(status: TypeUserStatus) -> dict:
-        """Конвертация статуса активности (онлайн, оффлайн, и т.д.) в словарь."""
+        """
+        Конвертация статуса активности (онлайн, оффлайн, и т.д.) в словарь.
+        """
         if hasattr(status, 'expires'):
             return {'type': 'online', 'expires': status.expires.timestamp()}
         elif hasattr(status, 'was_online'):
@@ -123,7 +134,7 @@ async def get_user_aiogram(username: str) -> ResultAiogramUser:
     username = utils.clear_username(username)
     _validate_username(username)
 
-    user = await cache.telethon_handlers.get_user_by_username(username)
+    user: User = await cache.telethon_handlers.get_user_by_username(username)
     _is_result_error(user)
 
     return {
@@ -144,7 +155,7 @@ async def get_user_id(username: str) -> ResultInt:
     username = utils.clear_username(username)
     _validate_username(username)
 
-    user = await cache.telethon_handlers.get_user_by_username(username)
+    user: User = await cache.telethon_handlers.get_user_by_username(username)
     _is_result_error(user)
 
     return {
