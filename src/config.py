@@ -16,6 +16,7 @@ _PROXY_PASSWORD: str = getenv('PROXY_PASSWORD', None)
 
 API_DOMAIN: str = getenv('API_DOMAIN', '127.0.0.1')
 API_PORT: int = int(getenv('API_PORT', '8000'))
+API_ROOT_PATH: str = getenv('API_ROOT_PATH', '')
 
 
 CACHE_MAXIMUM_SIZE: int = int(getenv('CACHE_MAXIMUM_SIZE', '7'))
