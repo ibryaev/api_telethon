@@ -2,20 +2,24 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from typedefs import HttpError, IdOrUsername
+    from typedefs import IdOrUsername
 
 from telethon.types import User
 
 from config import CACHE_MAXIMUM_SIZE
+from typedefs import HttpError
 from singleton import get_th
 
 
-_cache_get_user: dict[IdOrUsername, User | tuple[User, tuple] | HttpError] = {}
+_cache_id_username: dict[int, str] = {}
+_cache_username_id: dict[str, int] = {}
+
+_cache_get_user: dict[IdOrUsername, User | tuple[User, list] | HttpError] = {}
 
 
-async def get_user(uid: IdOrUsername, return_full_info: bool = False) -> User | tuple[User, tuple] | HttpError:
+async def get_user(uid: IdOrUsername, return_full_info: bool = False) -> User | tuple[User, list] | HttpError:
     """
-    Получение информации о пользователе по его username.
+    Получение информации о пользователе по его id или username.
 
     **Используется кэширование данных.**
 
@@ -27,18 +31,56 @@ async def get_user(uid: IdOrUsername, return_full_info: bool = False) -> User | 
     """
     th = get_th()
 
-    # Поиск информации в кэше
-    if uid in _cache_get_user:
-        user = _cache_get_user[uid]
-        if isinstance(user, User) and return_full_info: pass        # В кэше базовая инфа, а нужна полная
-        elif isinstance(user, tuple) and not return_full_info: pass # В кэше полная инфа, а нужна базовая
-        else: return _cache_get_user[uid]
+    async def search_in_cache(uid: IdOrUsername):
+        """Поиск информации в кэше."""
+        cached_data = _cache_get_user[uid]
 
-    user = await th.get_user(uid, return_full_info)
+        if isinstance(cached_data, User) and return_full_info:
+            # В кэше базовая инфа, а нужна полная - дополучение полной инфы
+            result = (cached_data, await th.get_full_info(cached_data))
+            _cache_get_user[uid] = result
+            return result
 
-    # Непосредственно кэширование
+        elif isinstance(cached_data, tuple) and not return_full_info:
+            # В кэше полная инфа, а нужна базовая - возврат базовой инфы
+            return _cache_get_user[uid][0]
+
+        else: return cached_data
+
+    # Подбор ключа для получения закэшированной информации
+    if uid in _cache_get_user: return await search_in_cache(uid)
+    else:
+        alt_key: IdOrUsername | None = None
+        if isinstance(uid, int) and uid in _cache_id_username:
+            alt_key = _cache_id_username[uid]
+        elif isinstance(uid, str) and uid in _cache_username_id:
+            alt_key = _cache_username_id[uid]
+        if alt_key is not None and alt_key in _cache_get_user:
+            return await search_in_cache(alt_key)
+
+    result = await th.get_user(uid, return_full_info)
+
+    if isinstance(result, HttpError): return result # Ошибка не кэшируется
+
+    # Установление связей ID и username
+    # По сути тоже часть кэширования
+    user = result if isinstance(result, User) else result[0]
+    if user.username:
+        _cache_username_id[user.username] = user.id
+        _cache_id_username[user.id] = user.username
+
+    # Очистка кэша
     if len(_cache_get_user) >= CACHE_MAXIMUM_SIZE:
-        del _cache_get_user[next(iter(_cache_get_user))] # Удаление первого элемента
-    _cache_get_user[uid] = user
+        oldest_key = next(iter(_cache_get_user)) # Нахождение первого (то бишь самого старого) элемента в словаре
+        deleted_data = _cache_get_user.pop(oldest_key)
 
-    return user
+        # Чистка кэша связей от удалённого пользователя
+        if not isinstance(deleted_data, HttpError):
+            deleted_user = deleted_data if isinstance(deleted_data, User) else deleted_data[0]
+            if deleted_user.username:
+                _cache_username_id.pop(deleted_user.username, None)
+                _cache_id_username.pop(deleted_user.id, None)
+
+    _cache_get_user[uid] = result # Непосредственно кэширование
+
+    return result
