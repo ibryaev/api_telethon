@@ -1,13 +1,22 @@
 from __future__ import annotations
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typedefs import IdOrUsername
 
 from config import RE_USERNAME
 
 
-def clear_username(username: str) -> str:
+def clear_uid(uid: IdOrUsername) -> IdOrUsername:
     """
-    Чистит *username* от лишнего, например от символа собачки в начале.
+    Чистит *uid* от лишнего, например от символа собачки в начале.
     """
-    return username.lstrip('@')#.lower()
+    uid = str(uid)
+
+    uid = uid.lstrip('@')#.lower()
+    uid = uid.lstrip('-100')
+
+    return strtoint(uid) or uid
 
 def is_result_error(obj) -> bool:
     """
@@ -22,3 +31,6 @@ def validate_username(username: str) -> bool:
     Проверяет *username* на соответствие правилам username'ов телеграма.
     """
     return bool(RE_USERNAME.fullmatch(username))
+
+def strtoint(string: str) -> int | None:
+    if string.isdigit(): return int(string)

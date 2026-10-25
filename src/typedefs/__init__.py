@@ -6,9 +6,12 @@ from .result_aiogram_user import ResultAiogramUser
 
 from .http_error import HttpError
 
+from .id_or_username import IdOrUsername
+
 
 __all__: tuple[str] = (
     'ResultBool', 'ResultInt',
     'ResultUser', 'ResultAiogramUser',
     'HttpError',
+    'IdOrUsername',
 )

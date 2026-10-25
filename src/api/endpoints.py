@@ -8,7 +8,8 @@ from fastapi import APIRouter, HTTPException
 
 from typedefs import (
     ResultBool, ResultInt,
-    ResultUser, ResultAiogramUser
+    ResultUser, ResultAiogramUser,
+    IdOrUsername
 )
 import utils
 import cache
@@ -17,9 +18,14 @@ import cache
 router: APIRouter = APIRouter()
 
 
-def _validate_username(username: str) -> None:
-    if not utils.validate_username(username):
-        raise HTTPException(status_code=400, detail={'error': {'code': 400, 'message': 'Invalid username'}})
+def _filter_uid(uid: IdOrUsername) -> IdOrUsername:
+    uid = str(utils.clear_uid(uid))
+
+    if uid.isdigit(): return int(uid)
+    else:
+        if not utils.validate_username(uid):
+            raise HTTPException(status_code=400, detail={'error': {'code': 400, 'message': 'Invalid username'}})
+        return uid
 
 def _is_result_error(user: User) -> None:
     if utils.is_result_error(user):
@@ -35,8 +41,8 @@ def ping_server() -> ResultBool:
         'result': True
     }
 
-@router.get('/user/{username}')
-async def get_user(username: str) -> ResultUser:
+@router.get('/user/{uid}')
+async def get_user(uid: IdOrUsername) -> ResultUser:
     """
     Возвращает все стандартные данные пользователя.
 
@@ -50,10 +56,9 @@ async def get_user(username: str) -> ResultUser:
     * color
     * profile_color
     """
-    username = utils.clear_username(username)
-    _validate_username(username)
+    uid = _filter_uid(uid)
 
-    user: User = await cache.telethon_handlers.get_user_by_username(username)
+    user: User = await cache.telethon_handlers.get_user(uid)
     _is_result_error(user)
 
     def _convert_status(status: TypeUserStatus) -> dict:
@@ -124,17 +129,16 @@ async def get_user(username: str) -> ResultUser:
         'linked_community_id': user.linked_community_id,
     }
 
-@router.get('/user/{username}/aiogram')
-async def get_user_aiogram(username: str) -> ResultAiogramUser:
+@router.get('/user/{uid}/aiogram')
+async def get_user_aiogram(uid: IdOrUsername) -> ResultAiogramUser:
     """
     Возвращает данные пользователя так, чтобы их сразу можно было распокавать в объект пользователя (:code:`types.User`) в aiogram.
 
     https://docs.aiogram.dev/en/latest/api/types/user.html
     """
-    username = utils.clear_username(username)
-    _validate_username(username)
+    uid = _filter_uid(uid)
 
-    user: User = await cache.telethon_handlers.get_user_by_username(username)
+    user: User = await cache.telethon_handlers.get_user(uid)
     _is_result_error(user)
 
     return {
@@ -147,15 +151,14 @@ async def get_user_aiogram(username: str) -> ResultAiogramUser:
         'is_premium': user.premium
     }
 
-@router.get('/user/{username}/id')
-async def get_user_id(username: str) -> ResultInt:
+@router.get('/user/{uid}/id')
+async def get_user_id(uid: IdOrUsername) -> ResultInt:
     """
     Взамен username'а человека, возвращает только его UID.
     """
-    username = utils.clear_username(username)
-    _validate_username(username)
+    uid = _filter_uid(uid)
 
-    user: User = await cache.telethon_handlers.get_user_by_username(username)
+    user: User = await cache.telethon_handlers.get_user(uid)
     _is_result_error(user)
 
     return {

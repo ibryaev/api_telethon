@@ -2,12 +2,11 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from typedefs import HttpError
+    from typedefs import HttpError, IdOrUsername
 
 from telethon import TelegramClient
 from telethon.types import User
 from telethon.tl.functions.users import GetFullUserRequest
-from telethon.errors import UsernameNotOccupiedError
 
 
 class TelethonHandlers:
@@ -35,11 +34,11 @@ class TelethonHandlers:
         await self._client.disconnect()
 
 
-    async def get_user_by_username(self, username: str, return_full_info: bool = False) -> User | tuple[User, tuple] | HttpError:
+    async def get_user(self, uid: IdOrUsername, return_full_info: bool = False) -> User | tuple[User, tuple] | HttpError:
         """
         Получение информации о пользователе по его username.
 
-        :param str username: Username искомого пользователя.
+        :param IdOrUsername uid: Username искомого пользователя.
         :param bool return_full_info: Если :code:`True`, то будет совершён дополнительный запрос для получения полной информации об аккаунте.
         :return User: Базовая информация учётной записи.
         :return tuple[User, tuple]: Базовая и полная информация об учётной записи.
@@ -47,10 +46,10 @@ class TelethonHandlers:
         """
         try:
             # Основная информация
-            user = await self._client.get_entity(username)
+            user = await self._client.get_entity(uid)
 
             if not isinstance(user, User):
-                return {'error': {'code': 409, 'message': f'Username \'{username}\' isn\'t owned by an user'}}
+                return {'error': {'code': 409, 'message': f'\'{uid}\' isn\'t related with user'}}
 
             if return_full_info:
                 # Полная информация
@@ -59,11 +58,9 @@ class TelethonHandlers:
             if return_full_info:
                 return user, user_full_info
             return user
-            
-        except UsernameNotOccupiedError:
-            return {'error': {'code': 404, 'message': f'Username \'{username}\' doesn\'t exist'}}
+
         except ValueError:
-            return {'error': {'code': 404, 'message': f'Incorrect username format or username \'{username}\' doesn\'t exist'}}
+            return {'error': {'code': 404, 'message': f'\'{uid}\' doesn\'t exist or private. If you provided ID, try to provide @username'}}
         except Exception as e:
             print(f'Unexpected error - {e}')
-            return {'error': {'code': 500, 'message': f'An unexpected error has occured'}}
+            return {'error': {'code': 500, 'message': f'An unexpected error has occurred'}}
