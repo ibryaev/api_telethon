@@ -34,9 +34,9 @@ class TelethonHandlers:
         await self._client.disconnect()
 
 
-    async def get_user(self, uid: IdOrUsername, return_full_info: bool = False) -> User | tuple[User, tuple] | HttpError:
+    async def get_user(self, uid: IdOrUsername, return_full_info: bool = False) -> User | tuple[User, list] | HttpError:
         """
-        Получение информации о пользователе по его username.
+        Получение информации о пользователе по его id или username.
 
         :param IdOrUsername uid: Username искомого пользователя.
         :param bool return_full_info: Если :code:`True`, то будет совершён дополнительный запрос для получения полной информации об аккаунте.
@@ -61,6 +61,16 @@ class TelethonHandlers:
 
         except ValueError:
             return {'error': {'code': 404, 'message': f'\'{uid}\' doesn\'t exist or private. If you provided ID, try to provide @username'}}
+        except Exception as e:
+            print(f'Unexpected error - {e}')
+            return {'error': {'code': 500, 'message': f'An unexpected error has occurred'}}
+
+    async def get_full_info(self, user: User) -> list:
+        try:
+            return await self._client(GetFullUserRequest(user))
+
+        except ValueError:
+            return {'error': {'code': 404, 'message': f'User doesn\'t exist'}}
         except Exception as e:
             print(f'Unexpected error - {e}')
             return {'error': {'code': 500, 'message': f'An unexpected error has occurred'}}
