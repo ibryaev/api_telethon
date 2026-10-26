@@ -65,7 +65,13 @@ class TelethonHandlers:
             print(f'Unexpected error - {e}')
             return {'error': {'code': 500, 'message': f'An unexpected error has occurred'}}
 
-    async def get_full_info(self, user: User) -> list:
+    async def get_full_info(self, user: User) -> list | HttpError:
+        """
+        Получение полной информации о пользователе.
+
+        :return list: Полная информация об учётной записи.
+        :return HttpError: Возникла ошибка.
+        """
         try:
             return await self._client(GetFullUserRequest(user))
 
