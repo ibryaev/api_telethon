@@ -2,7 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from typedefs import HttpError, IdOrUsername
+    from typedefs import HttpError, IdOrUsername, UserFullInfo
 
 from telethon import TelegramClient
 from telethon.types import User
@@ -34,14 +34,14 @@ class TelethonHandlers:
         await self._client.disconnect()
 
 
-    async def get_user(self, uid: IdOrUsername, return_full_info: bool = False) -> User | tuple[User, list] | HttpError:
+    async def get_user(self, uid: IdOrUsername, return_full_info: bool = False) -> User | UserFullInfo | HttpError:
         """
         Получение информации о пользователе по его id или username.
 
         :param IdOrUsername uid: Username искомого пользователя.
         :param bool return_full_info: Если :code:`True`, то будет совершён дополнительный запрос для получения полной информации об аккаунте.
         :return User: Базовая информация учётной записи.
-        :return tuple[User, tuple]: Базовая и полная информация об учётной записи.
+        :return UserFullInfo: Базовая и полная информация об учётной записи.
         :return HttpError: Возникла ошибка.
         """
         try:
