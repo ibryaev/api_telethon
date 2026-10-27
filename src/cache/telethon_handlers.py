@@ -2,12 +2,11 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from typedefs import IdOrUsername
+    from typedefs import IdOrUsername, HttpError, UserFullInfo
 
 from telethon.types import User
 
 from config import CACHE_MAXIMUM_SIZE
-from typedefs import HttpError, UserFullInfo
 from utils import is_result_error
 from singleton import get_th
 
@@ -15,7 +14,7 @@ from singleton import get_th
 _cache_id_username: dict[int, str] = {}
 _cache_username_id: dict[str, int] = {}
 
-_cache_get_user: dict[IdOrUsername, User | UserFullInfo | HttpError] = {}
+_cache_get_user: dict[IdOrUsername, User | UserFullInfo] = {}
 
 
 async def get_user(uid: IdOrUsername, return_full_info: bool = False) -> User | UserFullInfo | HttpError:
@@ -42,9 +41,9 @@ async def get_user(uid: IdOrUsername, return_full_info: bool = False) -> User | 
             _cache_get_user[uid] = result
             return result
 
-        elif is_result_error(cached_data) and not return_full_info:
+        elif isinstance(cached_data, tuple) and not return_full_info:
             # В кэше полная инфа, а нужна базовая - возврат базовой инфы
-            return _cache_get_user[uid][0]
+            return cached_data[0]
 
         else: return cached_data
 
@@ -76,11 +75,10 @@ async def get_user(uid: IdOrUsername, return_full_info: bool = False) -> User | 
         deleted_data = _cache_get_user.pop(oldest_key)
 
         # Чистка кэша связей от удалённого пользователя
-        if is_result_error(deleted_data):
-            deleted_user = deleted_data if isinstance(deleted_data, User) else deleted_data[0]
-            if deleted_user.username:
-                _cache_username_id.pop(deleted_user.username, None)
-                _cache_id_username.pop(deleted_user.id, None)
+        deleted_user = deleted_data if isinstance(deleted_data, User) else deleted_data[0]
+        if deleted_user.username:
+            _cache_username_id.pop(deleted_user.username, None)
+            _cache_id_username.pop(deleted_user.id, None)
 
     _cache_get_user[uid] = result # Непосредственно кэширование
 
