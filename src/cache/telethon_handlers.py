@@ -8,6 +8,7 @@ from telethon.types import User
 
 from config import CACHE_MAXIMUM_SIZE
 from typedefs import HttpError, UserFullInfo
+from utils import is_result_error
 from singleton import get_th
 
 
@@ -15,10 +16,6 @@ _cache_id_username: dict[int, str] = {}
 _cache_username_id: dict[str, int] = {}
 
 _cache_get_user: dict[IdOrUsername, User | UserFullInfo | HttpError] = {}
-
-
-def _is_http_error(obj) -> bool:
-    return isinstance(obj, dict)
 
 
 async def get_user(uid: IdOrUsername, return_full_info: bool = False) -> User | UserFullInfo | HttpError:
@@ -45,7 +42,7 @@ async def get_user(uid: IdOrUsername, return_full_info: bool = False) -> User | 
             _cache_get_user[uid] = result
             return result
 
-        elif _is_http_error(cached_data) and not return_full_info:
+        elif is_result_error(cached_data) and not return_full_info:
             # В кэше полная инфа, а нужна базовая - возврат базовой инфы
             return _cache_get_user[uid][0]
 
@@ -64,7 +61,7 @@ async def get_user(uid: IdOrUsername, return_full_info: bool = False) -> User | 
 
     result = await th.get_user(uid, return_full_info)
 
-    if _is_http_error(result): return result # Ошибка не кэшируется
+    if is_result_error(result): return result # Ошибка не кэшируется
 
     # Установление связей ID и username
     # По сути тоже часть кэширования
@@ -79,7 +76,7 @@ async def get_user(uid: IdOrUsername, return_full_info: bool = False) -> User | 
         deleted_data = _cache_get_user.pop(oldest_key)
 
         # Чистка кэша связей от удалённого пользователя
-        if _is_http_error(deleted_data):
+        if is_result_error(deleted_data):
             deleted_user = deleted_data if isinstance(deleted_data, User) else deleted_data[0]
             if deleted_user.username:
                 _cache_username_id.pop(deleted_user.username, None)
