@@ -2,7 +2,7 @@ from __future__ import annotations
 from typing import TypedDict
 
 
-class ResultAiogramUser(TypedDict):
+class ResultUserAiogram(TypedDict):
     id: int
     is_bot: bool
     first_name: str

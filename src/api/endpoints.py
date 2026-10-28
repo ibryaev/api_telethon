@@ -9,7 +9,7 @@ from fastapi import APIRouter, HTTPException
 from typedefs import UserId, UserUsername, UserIdOrUsername
 from models import (
     ResultInt, ResultStr, ResultBool,
-    ResultUser, ResultAiogramUser,
+    ResultUser, ResultUserAiogram,
     ResultUsernames
 )
 import utils
@@ -132,7 +132,7 @@ async def get_user(uid: UserIdOrUsername) -> ResultUser:
     }
 
 @router.get('/user/{uid}/aiogram')
-async def get_user_aiogram(uid: UserIdOrUsername) -> ResultAiogramUser:
+async def get_user_aiogram(uid: UserIdOrUsername) -> ResultUserAiogram:
     """
     Возвращает данные пользователя так, чтобы их сразу можно было распокавать в объект пользователя (:code:`types.User`) в aiogram.
 
