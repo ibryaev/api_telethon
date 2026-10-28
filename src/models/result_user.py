@@ -54,7 +54,7 @@ class ResultUser(TypedDict):
     emoji_status: int | None
     usernames: list[str] | None
     stories_max_id: int | None
-    color: int | None
+    color: list[int] | None
     profile_color: int | None
     bot_active_users: int | None
     bot_verification_icon: int | None
