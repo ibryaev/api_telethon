@@ -137,6 +137,9 @@ async def get_user_aiogram(uid: UserIdOrUsername) -> ResultUserAiogram:
     Возвращает данные пользователя так, чтобы их сразу можно было распокавать в объект пользователя (:code:`types.User`) в aiogram.
 
     https://docs.aiogram.dev/en/latest/api/types/user.html
+
+    Некоторые поля для ботов можно получить только через метод :code:`getMe`,
+    поэтому здесь они всегда будут :code:`None`.
     """
     uid = _filter_uid(uid)
 
@@ -150,7 +153,18 @@ async def get_user_aiogram(uid: UserIdOrUsername) -> ResultUserAiogram:
         'last_name': user.last_name,
         'username': user.username,
         'language_code': user.lang_code,
-        'is_premium': user.premium
+        'is_premium': user.premium,
+        'added_to_attachment_menu': user.attach_menu_enabled,
+        'can_join_groups': None,
+        'can_read_all_group_messages': None,
+        'supports_guest_queries': user.bot_guestchat,
+        'supports_inline_queries': None,
+        'can_connect_to_business': user.bot_business,
+        'has_main_web_app': user.bot_has_main_app,
+        'has_topics_enabled': user.bot_forum_view,
+        'allows_users_to_create_topics': user.bot_forum_can_manage_topics,
+        'can_manage_bots': user.bot_can_manage_bots,
+        'supports_join_request_queries': None
     }
 
 
