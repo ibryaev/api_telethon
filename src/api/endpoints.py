@@ -6,10 +6,11 @@ if TYPE_CHECKING:
 
 from fastapi import APIRouter, HTTPException
 
-from typedefs import (
-    ResultBool, ResultInt,
+from typedefs import UserId, UserUsername, UserIdOrUsername
+from models import (
+    ResultInt, ResultStr, ResultBool,
     ResultUser, ResultAiogramUser,
-    IdOrUsername
+    ResultUsernames
 )
 import utils
 import cache
@@ -18,7 +19,7 @@ import cache
 router: APIRouter = APIRouter()
 
 
-def _filter_uid(uid: IdOrUsername) -> IdOrUsername:
+def _filter_uid(uid: UserIdOrUsername) -> UserIdOrUsername:
     uid = str(utils.clear_uid(uid))
 
     if uid.isdigit(): return int(uid)
@@ -41,8 +42,9 @@ def ping_server() -> ResultBool:
         'result': True
     }
 
+
 @router.get('/user/{uid}')
-async def get_user(uid: IdOrUsername) -> ResultUser:
+async def get_user(uid: UserIdOrUsername) -> ResultUser:
     """
     Возвращает все стандартные данные пользователя.
 
@@ -121,7 +123,7 @@ async def get_user(uid: IdOrUsername) -> ResultUser:
         'emoji_status': user.emoji_status.document_id if user.emoji_status else None,
         'usernames': [u.username for u in user.usernames] if user.usernames else None,
         'stories_max_id': user.stories_max_id.story_id if user.stories_max_id else None,
-        'color': user.color.color if user.color else None,
+        'color': user.color.colors if user.color else None,
         'profile_color': user.profile_color.color if user.profile_color else None,
         'bot_active_users': user.bot_active_users,
         'bot_verification_icon': user.bot_verification_icon,
@@ -130,7 +132,7 @@ async def get_user(uid: IdOrUsername) -> ResultUser:
     }
 
 @router.get('/user/{uid}/aiogram')
-async def get_user_aiogram(uid: IdOrUsername) -> ResultAiogramUser:
+async def get_user_aiogram(uid: UserIdOrUsername) -> ResultAiogramUser:
     """
     Возвращает данные пользователя так, чтобы их сразу можно было распокавать в объект пользователя (:code:`types.User`) в aiogram.
 
@@ -151,16 +153,57 @@ async def get_user_aiogram(uid: IdOrUsername) -> ResultAiogramUser:
         'is_premium': user.premium
     }
 
-@router.get('/user/{uid}/id')
-async def get_user_id(uid: IdOrUsername) -> ResultInt:
+
+@router.get('/user/{username}/id')
+async def get_user_id(username: UserUsername) -> ResultInt:
     """
     Взамен username'а человека, возвращает только его UID.
+    """
+    username = _filter_uid(username)
+
+    user: User = await cache.telethon_handlers.get_user(username)
+    _is_result_error(user)
+
+    return {
+        'result': user.id
+    }
+
+@router.get('/user/{id}/username')
+async def get_user_username(id: UserId) -> ResultStr:
+    """
+    Взамен ID человека, возвращает только его username.
+    """
+    id = _filter_uid(id)
+
+    user: User = await cache.telethon_handlers.get_user(id)
+    _is_result_error(user)
+
+    if user.username:
+        return {
+            'result': user.username
+        }
+    elif user.usernames:
+        return {
+            'result': user.usernames[0].username
+        }
+    raise HTTPException(status_code=404, detail={'error': {'code': 404, 'message': f'User \'{id}\' doesn\'t have a username or usernames'}})
+
+@router.get('/user/{uid}/usernames')
+async def get_user_usernames(uid: UserIdOrUsername) -> ResultUsernames:
+    """
+    Взамен ID или username человека, возвращает только все его username.
     """
     uid = _filter_uid(uid)
 
     user: User = await cache.telethon_handlers.get_user(uid)
     _is_result_error(user)
 
-    return {
-        'result': user.id
-    }
+    if user.usernames:
+        return {
+            'result': [uname.username for uname in user.usernames]
+        }
+    elif user.username:
+        return {
+            'result': [user.username]
+        }
+    raise HTTPException(status_code=404, detail={'error': {'code': 404, 'message': f'User \'{uid}\' doesn\'t have username or usernames'}})
