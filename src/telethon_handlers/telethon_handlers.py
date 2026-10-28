@@ -2,7 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from typedefs import HttpError, IdOrUsername, UserFullInfo
+    from typedefs import HttpError, UserFullInfo, UserIdOrUsername
 
 from telethon import TelegramClient
 from telethon.types import User
@@ -34,7 +34,7 @@ class TelethonHandlers:
         await self._client.disconnect()
 
 
-    async def get_user(self, uid: IdOrUsername, return_full_info: bool = False) -> User | UserFullInfo | HttpError:
+    async def get_user(self, uid: UserIdOrUsername, return_full_info: bool = False) -> User | UserFullInfo | HttpError:
         """
         Получение информации о пользователе по его id или username.
 

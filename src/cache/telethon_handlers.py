@@ -2,7 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from typedefs import IdOrUsername, HttpError, UserFullInfo
+    from typedefs import UserIdOrUsername, HttpError, UserFullInfo
 
 from telethon.types import User
 
@@ -14,10 +14,10 @@ from singleton import get_th
 _cache_id_username: dict[int, str] = {}
 _cache_username_id: dict[str, int] = {}
 
-_cache_get_user: dict[IdOrUsername, User | UserFullInfo] = {}
+_cache_get_user: dict[UserIdOrUsername, User | UserFullInfo] = {} # TODO Оптимизировать кэш под случай, если у человека несколько username'ов
 
 
-async def get_user(uid: IdOrUsername, return_full_info: bool = False) -> User | UserFullInfo | HttpError:
+async def get_user(uid: UserIdOrUsername, return_full_info: bool = False) -> User | UserFullInfo | HttpError:
     """
     Получение информации о пользователе по его id или username.
 
@@ -31,7 +31,7 @@ async def get_user(uid: IdOrUsername, return_full_info: bool = False) -> User | 
     """
     th = get_th()
 
-    async def search_in_cache(uid: IdOrUsername):
+    async def search_in_cache(uid: UserIdOrUsername):
         """Поиск информации в кэше."""
         cached_data = _cache_get_user[uid]
 
@@ -50,7 +50,7 @@ async def get_user(uid: IdOrUsername, return_full_info: bool = False) -> User | 
     # Подбор ключа для получения закэшированной информации
     if uid in _cache_get_user: return await search_in_cache(uid)
     else:
-        alt_key: IdOrUsername | None = None
+        alt_key: UserIdOrUsername | None = None
         if isinstance(uid, int) and uid in _cache_id_username:
             alt_key = _cache_id_username[uid]
         elif isinstance(uid, str) and uid in _cache_username_id:

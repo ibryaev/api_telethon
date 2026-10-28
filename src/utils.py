@@ -2,12 +2,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from typedefs import IdOrUsername
+    from typedefs import UserIdOrUsername
 
 from config import RE_USERNAME
 
 
-def clear_uid(uid: IdOrUsername) -> IdOrUsername:
+def clear_uid(uid: UserIdOrUsername) -> UserIdOrUsername:
     """
     Чистит *uid* от лишнего, например от символа собачки в начале.
     """
