@@ -183,7 +183,7 @@ async def get_user_id(username: UserUsername) -> ResultInt:
     }
 
 @router.get('/user/{id}/username')
-async def get_user_username(id: UserId) -> ResultStr:
+async def get_user_username(id: str) -> ResultStr:
     """
     Взамен ID человека, возвращает только его username.
     """
