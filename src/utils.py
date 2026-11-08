@@ -13,8 +13,8 @@ def clear_uid(uid: UserIdOrUsername) -> UserIdOrUsername:
     """
     uid = str(uid)
 
-    uid = uid.lstrip('@')#.lower()
-    uid = uid.lstrip('-100')
+    uid = uid.removeprefix('@')#.lower()
+    uid = uid.removeprefix('-100')
 
     return strtoint(uid) or uid
 
