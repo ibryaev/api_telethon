@@ -7,7 +7,7 @@ from .user_id_or_username import UserIdOrUsername
 from .user_full_info import UserFullInfo
 
 
-__all__: tuple[str] = (
+__all__ = (
     'HttpError',
     'UserId', 'UserUsername', 'UserIdOrUsername',
     'UserFullInfo',

@@ -1,4 +1,4 @@
 from .endpoints import router
 
 
-__all__: tuple[str] = ('router',)
+__all__ = ('router',)

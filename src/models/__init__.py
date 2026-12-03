@@ -8,7 +8,7 @@ from .result_user_aiogram import ResultUserAiogram
 from .result_usernames import ResultUsernames
 
 
-__all__: tuple[str] = (
+__all__ = (
     'ResultInt', 'ResultStr', 'ResultBool',
     'ResultUser', 'ResultUserAiogram',
     'ResultUsernames',
