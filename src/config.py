@@ -1,52 +1,30 @@
 from __future__ import annotations
 from dotenv import load_dotenv; load_dotenv()
 from os import getenv
-from re import compile as re_compile
-
-from telethon_handlers import TelethonHandlers
 
 
-_TG_API_ID: int = int(getenv('TG_API_ID'))
-"""API ID, полученный с my.telegram.org"""
-_TG_API_HASH: str = getenv('TG_API_HASH')
-"""API HASH, полученный с my.telegram.org"""
+TELEGRAM_API_ID: int = int(getenv('TELEGRAM_API_ID', 0))
+"""API ID, received from my.telegram.org"""
+TELEGRAM_API_HASH: str = getenv('TELEGRAM_API_HASH', '')
+"""API HASH, received from my.telegram.org"""
 
-_PROXY_ADDR: str = getenv('PROXY_ADDR', None)
-"""Прокси: Адрес сервера"""
-_PROXY_PORT: int = int(getenv('PROXY_PORT', None))
-"""Прокси: Порт сервера"""
-_PROXY_USERNAME: str = getenv('PROXY_USERNAME', None)
-"""Прокси: Имя пользователя"""
-_PROXY_PASSWORD: str = getenv('PROXY_PASSWORD', None)
-"""Прокси: Пароль пользователя"""
+PROXY_ADDRESS: str | None = getenv('PROXY_ADDRESS', None)
+"""Proxy server address"""
+_proxy_port: int = int(getenv('PROXY_PORT', 0))
+PROXY_PORT: int | None = None if not _proxy_port else _proxy_port
+"""Proxy server port"""
+PROXY_USERNAME: str | None = getenv('PROXY_USERNAME', None)
+"""Proxy username"""
+PROXY_PASSWORD: str | None = getenv('PROXY_PASSWORD', None)
+"""Proxy password"""
 
-API_DOMAIN: str = getenv('API_DOMAIN', '127.0.0.1')
-"""Адрес, по которому будет располагаться API"""
-API_PORT: int = int(getenv('API_PORT', '8000'))
-"""Порт, по которому будет располагаться API"""
-API_ROOT_PATH: str = getenv('API_ROOT_PATH', '')
-"""Корневой путь до API, например :code:`/api`"""
+API_ADDRESS: str = getenv('API_ADDRESS', '127.0.0.1')
+"""API deploy address"""
+API_PORT: int = int(getenv('API_PORT', 8000))
+"""API deploy port"""
+API_ROOT_PATH: str = '/' + getenv('API_ROOT_PATH', '').strip('/')
+"""API deploy root path, e.g. `/api`"""
+API_VERSION: str = getenv('API_VERSION', 'Modified')
 
-
-CACHE_MAXIMUM_SIZE: int = int(getenv('CACHE_MAXIMUM_SIZE', '7'))
-"""Максимальный размер для кэш-словарей"""
-
-
-_proxy: dict | None = None
-if _PROXY_ADDR and _PROXY_PORT:
-    _proxy = {
-        'proxy_type': 'socks5',
-        'addr': _PROXY_ADDR,
-        'port': _PROXY_PORT,
-        'username': _PROXY_USERNAME,
-        'password': _PROXY_PASSWORD
-    }
-
-th = TelethonHandlers(
-    api_id=_TG_API_ID,
-    api_hash=_TG_API_HASH,
-    proxy=_proxy
-)
-
-
-RE_USERNAME = re_compile(r"^[A-Za-z][A-Za-z0-9_]{3,31}$")
+CACHE_MAXIMUM_SIZE: int = int(getenv('CACHE_MAXIMUM_SIZE', 7))
+"""Maximum size for cache dicts"""
