@@ -5,17 +5,17 @@ if TYPE_CHECKING:
     from telethon_handlers import TelethonHandlers
 
 
-_th: TelethonHandlers | None = None
+_tl: TelethonHandlers | None = None
 
 
-def set_th(th: TelethonHandlers) -> None:
-    global _th
-    _th = th
+def set_tl(tl: TelethonHandlers) -> None:
+    global _tl
+    _tl = tl
 
-def get_th() -> TelethonHandlers:
-    global _th
+def get_tl() -> TelethonHandlers:
+    global _tl
 
-    if _th is None:
-        raise ValueError('Singleton error: Object th (TelethonHandlers) is not provided')
+    if _tl is None:
+        raise ValueError('Singleton error: Object tl (TelethonHandlers) is not provided')
 
-    return _th
+    return _tl
