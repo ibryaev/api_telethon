@@ -5,5 +5,11 @@ from enum import StrEnum
 class EntityType(StrEnum):
     NOT_SPECIFIED = 'Entity'
     USER = 'User'
-    CHAT = 'Chat'
+    MEGAGROUP = 'Megagroup'
     MESSAGE = 'Message'
+
+class ChatType(StrEnum):
+    PRIVATE = 'private'
+    GROUP = 'group'
+    SUPERGROUP = 'supergroup'
+    CHANNEL = 'channel'
