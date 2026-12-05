@@ -3,27 +3,35 @@ from typing import TYPE_CHECKING, Any, overload
 from datetime import datetime, date
 
 if TYPE_CHECKING:
-    from typedefs import UserIdUnion
-    from typedefs import UserId, UserUsername
+    from typedefs import (
+        UserIdUnion, UserId, UserUsername,
+        ChatIdUnion, ChatId, ChatUsername
+    )
 
 
-@overload
-def clear_uid(uid: UserId) -> UserId: ...
-
-@overload
-def clear_uid(uid: UserIdUnion | UserUsername) -> UserIdUnion: ...
-
-def clear_uid(uid: UserId | UserIdUnion | UserUsername) -> UserId | UserIdUnion:
+def clear_username(username: UserUsername) -> UserUsername:
     """
-    Clears the *username* from '@' and '-100'.
-
-    :return UserId: If after all *username* is digit.
-    :return UserUsername: If after all *username* is still string.
+    Clears the *username* from '@'.
     """
-    uid = str(uid)
-    uid = uid.removeprefix('@')#.lower()
-    uid = uid.removeprefix('-100')
-    return int(uid) if uid.isdigit() else uid
+    return username.removeprefix('@')#.lower()
+
+def shifted_cid(cid: ChatId) -> ChatId:
+    """
+    Source: :meth:`aiogram.types.Chat.shifted_id`.
+
+    Returns shifted chat ID (positive and without "-100" prefix).
+    Mostly used for private links like t.me/c/chat_id/message_id
+
+    Currently supergroup/channel IDs have 10-digit ID after "-100" prefix removed.
+    However, these IDs might become 11-digit in future. So, first we remove "-100"
+    prefix and count remaining number length. Then we multiple
+    -1 * 10 ^ (number_length + 2)
+    Finally, self.id is substracted from that number
+    """
+    short_id = str(cid).replace("-100", "")
+    shift = int(-1 * pow(10, len(short_id) + 2))
+    return shift - cid
+
 
 @overload
 def clear_dict(value: dict[str, Any]) -> dict[str, Any]: ...
