@@ -4,9 +4,16 @@ from datetime import datetime, date
 
 if TYPE_CHECKING:
     from typedefs import UserIdUnion
+    from typedefs import UserId, UserUsername
 
 
-def clear_uid(uid: UserIdUnion) -> UserIdUnion:
+@overload
+def clear_uid(uid: UserId) -> UserId: ...
+
+@overload
+def clear_uid(uid: UserIdUnion | UserUsername) -> UserIdUnion: ...
+
+def clear_uid(uid: UserId | UserIdUnion | UserUsername) -> UserId | UserIdUnion:
     """
     Clears the *username* from '@' and '-100'.
 
@@ -29,8 +36,8 @@ def clear_dict(value: datetime | date | bytes) -> str: ...
 
 def clear_dict(value: dict[str, Any] | list[Any] | tuple[Any] | datetime | date | bytes) -> dict[str, Any] | list[Any] | str:
     """
-    Рекурсивно обходит словарь/список, выкидывает служебные ключи '_'
-    и приводит значения к JSON-совместимым типам.
+    Recursively iterates through a *value*, removes the reserved keys ‘_’
+    and converts the values to JSON-compatible types.
     """
     if isinstance(value, dict):
         return {k: clear_dict(v) for k, v in value.items() if k != '_'}
