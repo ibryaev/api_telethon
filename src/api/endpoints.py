@@ -6,13 +6,14 @@ from fastapi import APIRouter, HTTPException
 
 from config import API_VERSION
 from singleton import get_tl
-from models import RequestGetUser, RequestUID
+from models import RequestGetUser, RequestID
 from typedefs import (
-    UserUsername,
-    UserAiogram,
+    UserUsername, ChatId,
+    UserAiogram, ChatAiogram,
     ResultBool, ResultInt, ResultStr,
     ResultDict, ResultListStr
 )
+from enums import ChatType
 import errors
 import utils
 
@@ -25,6 +26,8 @@ def _specify_error(e: Exception) -> HTTPException:
 
     if isinstance(e, errors.ApiTelethonNotFoundError) or isinstance(e, errors.ApiTelethonInvalidIDError):
         status_code = 400
+    elif isinstance(e, errors.ApiTelethonExpectationError):
+        status_code = 417
 
     return HTTPException(status_code, str(e))
 
@@ -48,7 +51,7 @@ async def get_user(request: RequestGetUser) -> ResultDict:
     try:
         tl = get_tl()
 
-        uid = request.uid
+        uid = request.id
         if isinstance(uid, UserUsername):
             uid = utils.clear_username(uid)
 
@@ -66,17 +69,7 @@ async def get_user(request: RequestGetUser) -> ResultDict:
                 'username': user.username,
                 'language_code': user.lang_code,
                 'is_premium': user.premium,
-                'added_to_attachment_menu': user.attach_menu_enabled,
-                'can_join_groups': None,
-                'can_read_all_group_messages': None,
-                'supports_guest_queries': user.bot_guestchat,
-                'supports_inline_queries': None,
-                'can_connect_to_business': user.bot_business,
-                'has_main_web_app': user.bot_has_main_app,
-                'has_topics_enabled': user.bot_forum_view,
-                'allows_users_to_create_topics': user.bot_forum_can_manage_topics,
-                'can_manage_bots': user.bot_can_manage_bots,
-                'supports_join_request_queries': None
+                'added_to_attachment_menu': user.attach_menu_enabled
             }
             result = user_aiogram
         else:
@@ -89,16 +82,55 @@ async def get_user(request: RequestGetUser) -> ResultDict:
             'result': result
         }
 
+@router.post('/get_chat')
+async def get_chat(request: RequestGetUser) -> ResultDict:
+    """
+    Find supergroup by his ID or username. Can return telethon channel object or aiogram chat object, depending on request.return_type.
+    """
+    try:
+        tl = get_tl()
+
+        сid = request.id
+        if isinstance(сid, ChatId):
+            сid = utils.shifted_cid(сid)
+
+        chat = await tl.get_chat(сid, return_with_full=False)
+        chat_dict = chat.to_dict()
+
+        if request.return_type == 'telethon':
+            result = chat_dict if request.return_raw else utils.clear_dict(chat_dict)
+        elif request.return_type == 'aiogram':
+            chat_aiogram: ChatAiogram = {
+                'id': chat.id,
+                'type': ChatType.SUPERGROUP,
+                'title': chat.title,
+                'username': chat.username,
+                'first_name': None,
+                'last_name': None,
+                'is_forum': chat.forum,
+                'is_direct_messages': False
+            }
+            result = chat_aiogram
+        else:
+            raise HTTPException(400, 'The request type is neither \'telethon\' nor \'aiogram\'')
+    except Exception as e:
+        raise _specify_error(e)
+    else:
+        return {
+            'version': API_VERSION,
+            'result': result
+        }
+
 
 @router.post('/get_id')
-async def get_id(request: RequestUID) -> ResultInt:
+async def get_id(request: RequestID) -> ResultInt:
     """
     Instead of a user's username, returns only their ID.
     """
     try:
         tl = get_tl()
 
-        uid = request.uid
+        uid = request.id
         if isinstance(uid, UserUsername):
             uid = utils.clear_username(uid)
 
@@ -112,14 +144,14 @@ async def get_id(request: RequestUID) -> ResultInt:
         }
 
 @router.post('/get_username')
-async def get_username(request: RequestUID) -> ResultStr:
+async def get_username(request: RequestID) -> ResultStr:
     """
     Instead of a user's ID, returns only their username.
     """
     try:
         tl = get_tl()
 
-        uid = request.uid
+        uid = request.id
         if isinstance(uid, UserUsername):
             uid = utils.clear_username(uid)
 
@@ -133,14 +165,14 @@ async def get_username(request: RequestUID) -> ResultStr:
         }
 
 @router.post('/get_usernames')
-async def get_usernames(request: RequestUID) -> ResultListStr:
+async def get_usernames(request: RequestID) -> ResultListStr:
     """
     Instead of a user's ID or username, returns only their usernames.
     """
     try:
         tl = get_tl()
 
-        uid = request.uid
+        uid = request.id
         if isinstance(uid, UserUsername):
             uid = utils.clear_username(uid)
 
