@@ -19,6 +19,8 @@ from telethon.tl.functions.users import GetFullUserRequest
 
 from config import CACHE_MAXIMUM_SIZE
 from typedefs import UserId, UserUsername
+from enums import EntityType
+import errors
 
 
 class TelethonHandlers:
@@ -78,6 +80,16 @@ class TelethonHandlers:
         return alt_key
 
 
+    @staticmethod
+    def _specify_error(e: Exception, uid: UserIdUnion, entity_type: EntityType = EntityType.NOT_SPECIFIED) -> errors.ApiTelethonBaseError:
+        if isinstance(e, ValueError):
+            return errors.ApiTelethonNotFoundError(uid, entity_type)
+        elif isinstance(e, KeyError):
+            return errors.ApiTelethonInvalidIDError()
+        elif isinstance(e, Exception): # else
+            return errors.ApiTelethonUnexpectedError(e)
+
+
     @overload
     async def get_user(self, uid: UserIdUnion, *, return_with_full: Literal[True]) -> tuple[User, UserFull]: ...
 
@@ -126,15 +138,8 @@ class TelethonHandlers:
 
             return result
 
-        except ValueError:
-            raise
-            #return {'error': {'code': 404, 'message': f'\'{uid}\' doesn\'t exist or private. If you provided ID, try to provide @username'}}
-        except KeyError:
-            raise
-        except Exception:
-            raise
-            #print(f'Unexpected error - {e}')
-            #return {'error': {'code': 500, 'message': f'An unexpected error has occurred'}}
+        except Exception as e:
+            raise self._specify_error(e, uid, EntityType.USER)
 
     async def get_full_user(self, user: User) -> UserFull:
         """
@@ -159,12 +164,5 @@ class TelethonHandlers:
 
             return result
 
-        except ValueError:
-            raise
-            #return {'error': {'code': 404, 'message': f'User doesn\'t exist'}}
-        except KeyError:
-            raise
-        except Exception:
-            raise
-            #print(f'Unexpected error - {e}')
-            #return {'error': {'code': 500, 'message': f'An unexpected error has occurred'}}
+        except Exception as e:
+            raise self._specify_error(e, user.id, EntityType.USER)
