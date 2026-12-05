@@ -1,15 +1,8 @@
-from .result_int import ResultInt
-from .result_str import ResultStr
-from .result_bool import ResultBool
-
-from .result_user import ResultUser
-from .result_user_aiogram import ResultUserAiogram
-
-from .result_usernames import ResultUsernames
+from .api_requests import RequestBase, RequestUID, RequestGetUser
 
 
 __all__ = (
-    'ResultInt', 'ResultStr', 'ResultBool',
-    'ResultUser', 'ResultUserAiogram',
-    'ResultUsernames',
+    'RequestBase',
+    'RequestUID',
+    'RequestGetUser',
 )
