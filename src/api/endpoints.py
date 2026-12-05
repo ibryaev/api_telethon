@@ -8,6 +8,7 @@ from config import API_VERSION
 from singleton import get_tl
 from models import RequestGetUser, RequestUID
 from typedefs import (
+    UserUsername,
     UserAiogram,
     ResultBool, ResultInt, ResultStr,
     ResultDict, ResultListStr
@@ -46,7 +47,10 @@ async def get_user(request: RequestGetUser) -> ResultDict:
     """
     try:
         tl = get_tl()
-        uid = utils.clear_uid(request.uid)
+
+        uid = request.uid
+        if isinstance(uid, UserUsername):
+            uid = utils.clear_username(uid)
 
         user = await tl.get_user(uid, return_with_full=False)
         user_dict = user.to_dict()
@@ -93,7 +97,10 @@ async def get_id(request: RequestUID) -> ResultInt:
     """
     try:
         tl = get_tl()
-        uid = utils.clear_uid(request.uid)
+
+        uid = request.uid
+        if isinstance(uid, UserUsername):
+            uid = utils.clear_username(uid)
 
         user = await tl.get_user(uid, return_with_full=False)
     except Exception as e:
@@ -111,7 +118,10 @@ async def get_username(request: RequestUID) -> ResultStr:
     """
     try:
         tl = get_tl()
-        uid = utils.clear_uid(request.uid)
+
+        uid = request.uid
+        if isinstance(uid, UserUsername):
+            uid = utils.clear_username(uid)
 
         user = await tl.get_user(uid, return_with_full=False)
     except Exception as e:
@@ -129,7 +139,10 @@ async def get_usernames(request: RequestUID) -> ResultListStr:
     """
     try:
         tl = get_tl()
-        uid = utils.clear_uid(request.uid)
+
+        uid = request.uid
+        if isinstance(uid, UserUsername):
+            uid = utils.clear_username(uid)
 
         user = await tl.get_user(uid, return_with_full=False)
         result: list[str] | list = []
