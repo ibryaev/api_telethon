@@ -21,7 +21,7 @@ router: APIRouter = APIRouter()
 @router.get('/')
 def ping_server() -> ResultBool:
     """
-    Check API.
+    Check API status.
     """
     return ResultBool(
         version=API_VERSION,
@@ -31,6 +31,9 @@ def ping_server() -> ResultBool:
 
 @router.post('/get_user')
 async def get_user(request: RequestGetUser) -> ResultDict:
+    """
+    Find user by his ID or username. Can return telethon user object or aiogram user object, depending on request.return_type.
+    """
     tl = get_tl()
     uid = utils.clear_uid(request.uid)
 
@@ -73,7 +76,7 @@ async def get_user(request: RequestGetUser) -> ResultDict:
 @router.post('/get_id')
 async def get_id(request: RequestUID) -> ResultInt:
     """
-    Взамен username'а человека, возвращает только его UID.
+    Instead of a user's username, returns only their ID.
     """
     tl = get_tl()
     uid = utils.clear_uid(request.uid)
@@ -88,7 +91,7 @@ async def get_id(request: RequestUID) -> ResultInt:
 @router.post('/get_username')
 async def get_username(request: RequestUID) -> ResultStr:
     """
-    Взамен ID человека, возвращает только его username.
+    Instead of a user's ID, returns only their username.
     """
     tl = get_tl()
     uid = utils.clear_uid(request.uid)
@@ -103,7 +106,7 @@ async def get_username(request: RequestUID) -> ResultStr:
 @router.post('/get_usernames')
 async def get_usernames(request: RequestUID) -> ResultListStr:
     """
-    Взамен ID человека, возвращает только его username.
+    Instead of a user's ID or username, returns only their usernames.
     """
     tl = get_tl()
     uid = utils.clear_uid(request.uid)
