@@ -1,30 +1,52 @@
 from __future__ import annotations
+from typing import TYPE_CHECKING
 from uvicorn import run
 from contextlib import asynccontextmanager
+
+if TYPE_CHECKING:
+    from typedefs import Proxy
 
 from fastapi import FastAPI
 
 from config import (
-    th,
-    API_DOMAIN, API_PORT, API_ROOT_PATH
+    TELEGRAM_API_ID, TELEGRAM_API_HASH,
+    PROXY_ADDRESS, PROXY_PORT, PROXY_USERNAME, PROXY_PASSWORD,
+    API_ADDRESS, API_PORT, API_ROOT_PATH, API_VERSION
 )
+from telethon_handlers import TelethonHandlers
 from api import router
-from singleton import set_th
+from singleton import set_tl
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    set_th(th)
-    await th.start()
+    proxy: Proxy | None = None
+
+    if PROXY_ADDRESS and PROXY_PORT:
+        proxy = {
+            'proxy_type': 'socks5',
+            'addr': PROXY_ADDRESS,
+            'port': PROXY_PORT,
+            'username': PROXY_USERNAME,
+            'password': PROXY_PASSWORD
+        }
+    tl = TelethonHandlers(
+        api_id=TELEGRAM_API_ID,
+        api_hash=TELEGRAM_API_HASH,
+        proxy=proxy
+    )
+    set_tl(tl)
+    await tl.start()
     yield
-    await th.disconnect()
+    await tl.disconnect()
 
 
 app = FastAPI(
     title='api_telethon',
     description='https://codeberg.org/ourempirecommunity/api_telethon',
     lifespan=lifespan,
-    root_path=API_ROOT_PATH
+    root_path=API_ROOT_PATH,
+    version=API_VERSION
 )
 app.include_router(router)
 
@@ -32,7 +54,7 @@ app.include_router(router)
 if __name__ == '__main__':
     run(
         app='main:app',
-        host=API_DOMAIN,
+        host=API_ADDRESS,
         port=API_PORT,
         reload=True
     )
