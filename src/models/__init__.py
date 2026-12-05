@@ -1,8 +1,8 @@
-from .api_requests import RequestBase, RequestUID, RequestGetUser
+from .api_requests import RequestBase, RequestID, RequestGetUser
 
 
 __all__ = (
     'RequestBase',
-    'RequestUID',
+    'RequestID',
     'RequestGetUser',
 )
