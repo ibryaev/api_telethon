@@ -1,14 +1,17 @@
-from .http_error import HttpError
-
-from .user_id import UserId
-from .user_username import UserUsername
-from .user_id_or_username import UserIdOrUsername
-
-from .user_full_info import UserFullInfo
-
+from .proxy import Proxy
+from .users import UserId, UserUsername, UserIdUnion
+from .aiogram import UserAiogram
+from .api_results import (
+    Result,
+    ResultInt, ResultStr, ResultBool,
+    ResultDict, ResultListStr
+)
 
 __all__ = (
-    'HttpError',
-    'UserId', 'UserUsername', 'UserIdOrUsername',
-    'UserFullInfo',
+    'Proxy',
+    'UserId', 'UserUsername', 'UserIdUnion',
+    'UserAiogram',
+    'Result',
+    'ResultInt', 'ResultStr', 'ResultBool',
+    'ResultDict', 'ResultListStr',
 )
