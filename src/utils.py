@@ -4,8 +4,8 @@ from datetime import datetime, date
 
 if TYPE_CHECKING:
     from typedefs import (
-        UserIdUnion, UserId, UserUsername,
-        ChatIdUnion, ChatId, ChatUsername
+        UserUsername,
+        ChatId
     )
 
 
