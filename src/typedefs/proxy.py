@@ -1,9 +1,9 @@
 from __future__ import annotations
-from typing import TypedDict
+from typing import TypedDict, Literal
 
 
 class Proxy(TypedDict):
-    proxy_type: str
+    proxy_type: Literal['socks5']
     addr: str
     port: int
     username: str | None

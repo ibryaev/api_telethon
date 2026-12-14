@@ -21,15 +21,15 @@ from singleton import set_tl
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     proxy: Proxy | None = None
-
     if PROXY_ADDRESS and PROXY_PORT:
-        proxy = {
+        proxy = { # type: ignore[assignment] # proxy IS a dict[str, str | int]
             'proxy_type': 'socks5',
             'addr': PROXY_ADDRESS,
-            'port': PROXY_PORT,
-            'username': PROXY_USERNAME,
-            'password': PROXY_PASSWORD
+            'port': PROXY_PORT
         }
+        if PROXY_USERNAME: proxy['username'] = PROXY_USERNAME # type: ignore[index] # proxy IS a dict[str, str | int]
+        if PROXY_PASSWORD: proxy['password'] = PROXY_PASSWORD # type: ignore[index] # proxy IS a dict[str, str | int]
+
     tl = TelethonHandlers(
         api_id=TELEGRAM_API_ID,
         api_hash=TELEGRAM_API_HASH,
