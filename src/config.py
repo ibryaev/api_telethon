@@ -25,6 +25,13 @@ API_PORT: int = int(getenv('API_PORT', 8000))
 API_ROOT_PATH: str = '/' + getenv('API_ROOT_PATH', '').strip('/')
 """API deploy root path, e.g. `/api`"""
 API_VERSION: str = getenv('API_VERSION', 'Modified')
+"""API version, e.g. `2.4.1`"""
+API_TITLE: str = getenv('API_TITLE', 'API Telethon')
+"""API title"""
+API_DESCRIPTION: str = getenv('API_DESCRIPTION', 'A lightweight REST API built with FastAPI to retrieve information about Telegram users and chats via Telethon.')
+"""API description"""
+API_GIT_REMOTE_URL: str = getenv('API_GIT_REMOTE_URL', 'https://github.com/ibryaev/api_telethon')
+"""URL of the Git remote repository"""
 
 CACHE_MAXIMUM_SIZE: int = int(getenv('CACHE_MAXIMUM_SIZE', 7))
 """Maximum size for cache dicts"""

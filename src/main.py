@@ -11,7 +11,8 @@ from fastapi import FastAPI
 from config import (
     TELEGRAM_API_ID, TELEGRAM_API_HASH,
     PROXY_ADDRESS, PROXY_PORT, PROXY_USERNAME, PROXY_PASSWORD,
-    API_ADDRESS, API_PORT, API_ROOT_PATH, API_VERSION
+    API_ADDRESS, API_PORT, API_ROOT_PATH, API_VERSION,
+    API_TITLE, API_DESCRIPTION, API_GIT_REMOTE_URL
 )
 from telethon_handlers import TelethonHandlers
 from api import router
@@ -42,8 +43,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title='api_telethon',
-    description='https://codeberg.org/ourempirecommunity/api_telethon',
+    title=API_TITLE,
+    description=API_DESCRIPTION + ' ' + API_GIT_REMOTE_URL,
     lifespan=lifespan,
     root_path=API_ROOT_PATH,
     version=API_VERSION
