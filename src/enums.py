@@ -13,3 +13,7 @@ class ChatType(StrEnum):
     GROUP = 'group'
     SUPERGROUP = 'supergroup'
     CHANNEL = 'channel'
+
+class SupportedIntegrations(StrEnum):
+    TELETHON = 'telethon'
+    AIOGRAM = 'aiogram'
