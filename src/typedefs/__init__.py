@@ -6,8 +6,9 @@ from .aiogram import UserAiogram, ChatAiogram
 
 from .api_results import (
     Result,
-    ResultInt, ResultStr, ResultBool,
-    ResultDict, ResultListStr
+    ResultInt, ResultStr,# ResultBool,
+    ResultDict, ResultListStr,
+    ResultDictPing
 )
 
 __all__ = (
@@ -16,6 +17,7 @@ __all__ = (
     'Proxy',
     'UserAiogram', 'ChatAiogram',
     'Result',
-    'ResultInt', 'ResultStr', 'ResultBool',
+    'ResultInt', 'ResultStr',# 'ResultBool',
     'ResultDict', 'ResultListStr',
+    'ResultDictPing',
 )

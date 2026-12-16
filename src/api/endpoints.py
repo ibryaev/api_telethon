@@ -3,14 +3,15 @@ from typing import overload
 
 from fastapi import APIRouter, HTTPException
 
-from config import API_VERSION
+from config import API_VERSION, API_TITLE, API_DESCRIPTION, API_GIT_REMOTE_URL
 from singleton import get_tl
 from models import RequestGetEntity, RequestID
 from typedefs import (
     UserUsername, ChatId,
     UserAiogram, ChatAiogram,
-    ResultBool, ResultInt, ResultStr,
-    ResultDict, ResultListStr
+    ResultInt, ResultStr,# ResultBool,
+    ResultDict, ResultListStr,
+    ResultDictPing
 )
 from enums import ChatType, SupportedIntegrations
 from errors import ApiTelethonBaseError
@@ -34,13 +35,18 @@ def _error(e: ApiTelethonBaseError | Exception) -> HTTPException | Exception:
 
 
 @router.get('/')
-def ping_server() -> ResultBool:
+def ping_server() -> ResultDictPing:
     """
     Check API status.
     """
-    return ResultBool(
+    return ResultDictPing(
         version=API_VERSION,
-        result=True
+        result={
+            'title': API_TITLE,
+            'description': API_DESCRIPTION,
+            'git_remote_url': API_GIT_REMOTE_URL,
+            'version': API_VERSION
+        }
     )
 
 @router.get('/integrations')
