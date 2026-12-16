@@ -1,35 +1,36 @@
-# mypy: disable-error-code="import-untyped"
-
 from __future__ import annotations
+from typing import overload
 
 from fastapi import APIRouter, HTTPException
 
 from config import API_VERSION
 from singleton import get_tl
-from models import RequestGetUser, RequestID
+from models import RequestGetEntity, RequestID
 from typedefs import (
     UserUsername, ChatId,
     UserAiogram, ChatAiogram,
     ResultBool, ResultInt, ResultStr,
     ResultDict, ResultListStr
 )
-from enums import ChatType
-import errors
+from enums import ChatType, SupportedIntegrations
+from errors import ApiTelethonBaseError
 import utils
 
 
 router: APIRouter = APIRouter()
 
 
-def _specify_error(e: Exception) -> HTTPException:
-    status_code: int = 500
+@overload
+def _error(e: ApiTelethonBaseError) -> HTTPException: ...
 
-    if isinstance(e, errors.ApiTelethonNotFoundError) or isinstance(e, errors.ApiTelethonInvalidIDError):
-        status_code = 400
-    elif isinstance(e, errors.ApiTelethonExpectationError):
-        status_code = 417
+@overload
+def _error(e: Exception) -> Exception: ...
 
-    return HTTPException(status_code, str(e))
+def _error(e: ApiTelethonBaseError | Exception) -> HTTPException | Exception:
+    if isinstance(e, ApiTelethonBaseError):
+        return HTTPException(e.status_code, e.detail)
+    else:
+        return e
 
 
 @router.get('/')
@@ -42,9 +43,19 @@ def ping_server() -> ResultBool:
         result=True
     )
 
+@router.get('/integrations')
+def supported_integrations() -> ResultListStr:
+    """
+    Get list of supported integrations.
+    """
+    return ResultListStr(
+        version=API_VERSION,
+        result=[v for v in SupportedIntegrations]
+    )
+
 
 @router.post('/get_user')
-async def get_user(request: RequestGetUser) -> ResultDict:
+async def get_user(request: RequestGetEntity) -> ResultDict:
     """
     Find user by his ID or username. Can return telethon user object or aiogram user object, depending on request.return_type.
     """
@@ -58,9 +69,9 @@ async def get_user(request: RequestGetUser) -> ResultDict:
         user = await tl.get_user(uid, return_with_full=False)
         user_dict = user.to_dict()
 
-        if request.return_type == 'telethon':
+        if request.integration == 'telethon':
             result = user_dict if request.return_raw else utils.clear_dict(user_dict)
-        elif request.return_type == 'aiogram':
+        elif request.integration == 'aiogram':
             user_aiogram: UserAiogram = {
                 'id': user.id,
                 'is_bot': user.bot,
@@ -72,10 +83,8 @@ async def get_user(request: RequestGetUser) -> ResultDict:
                 'added_to_attachment_menu': user.attach_menu_enabled
             }
             result = user_aiogram
-        else:
-            raise HTTPException(400, 'The request type is neither \'telethon\' nor \'aiogram\'')
     except Exception as e:
-        raise _specify_error(e)
+        raise _error(e)
     else:
         return {
             'version': API_VERSION,
@@ -83,7 +92,7 @@ async def get_user(request: RequestGetUser) -> ResultDict:
         }
 
 @router.post('/get_chat')
-async def get_chat(request: RequestGetUser) -> ResultDict:
+async def get_chat(request: RequestGetEntity) -> ResultDict:
     """
     Find supergroup by his ID or username. Can return telethon channel object or aiogram chat object, depending on request.return_type.
     """
@@ -97,9 +106,9 @@ async def get_chat(request: RequestGetUser) -> ResultDict:
         chat = await tl.get_chat(сid, return_with_full=False)
         chat_dict = chat.to_dict()
 
-        if request.return_type == 'telethon':
+        if request.integration == 'telethon':
             result = chat_dict if request.return_raw else utils.clear_dict(chat_dict)
-        elif request.return_type == 'aiogram':
+        elif request.integration == 'aiogram':
             chat_aiogram: ChatAiogram = {
                 'id': chat.id,
                 'type': ChatType.SUPERGROUP,
@@ -111,10 +120,8 @@ async def get_chat(request: RequestGetUser) -> ResultDict:
                 'is_direct_messages': False
             }
             result = chat_aiogram
-        else:
-            raise HTTPException(400, 'The request type is neither \'telethon\' nor \'aiogram\'')
     except Exception as e:
-        raise _specify_error(e)
+        raise _error(e)
     else:
         return {
             'version': API_VERSION,
@@ -136,7 +143,7 @@ async def get_id(request: RequestID) -> ResultInt:
 
         user = await tl.get_user(uid, return_with_full=False)
     except Exception as e:
-        raise _specify_error(e)
+        raise _error(e)
     else:
         return {
             'version': API_VERSION,
@@ -157,7 +164,7 @@ async def get_username(request: RequestID) -> ResultStr:
 
         user = await tl.get_user(uid, return_with_full=False)
     except Exception as e:
-        raise _specify_error(e)
+        raise _error(e)
     else:
         return {
             'version': API_VERSION,
@@ -184,7 +191,7 @@ async def get_usernames(request: RequestID) -> ResultListStr:
         elif user.username:
             result = [user.username]
     except Exception as e:
-        raise _specify_error(e)
+        raise _error(e)
     else:
         return {
             'version': API_VERSION,
