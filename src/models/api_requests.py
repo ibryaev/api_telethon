@@ -1,9 +1,9 @@
 from __future__ import annotations
-from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from typedefs import UserIdUnion, ChatIdUnion
+from enums import SupportedIntegrations
 
 
 class RequestBase(BaseModel):
@@ -12,6 +12,6 @@ class RequestBase(BaseModel):
 class RequestID(RequestBase):
     id: UserIdUnion | ChatIdUnion = Field(alias='id-or-username')
 
-class RequestGetUser(RequestID):
-    return_type: Literal['telethon', 'aiogram']
+class RequestGetEntity(RequestID):
+    integration: SupportedIntegrations
     return_raw: bool
