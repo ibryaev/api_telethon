@@ -104,13 +104,15 @@ class TelethonHandlers:
 
 
     @staticmethod
-    def _specify_error(e: Exception, uid: UserIdUnion, entity_type: EntityType = EntityType.NOT_SPECIFIED) -> errors.ApiTelethonBaseError:
+    def _specify_error(e: Exception, id: UserIdUnion | ChatIdUnion, entity_type: EntityType = EntityType.NOT_SPECIFIED) -> errors.ApiTelethonBaseError:
         if isinstance(e, ValueError):
-            return errors.ApiTelethonNotFoundError(uid, entity_type)
+            return errors.ApiTelethonNotFoundError(id, entity_type)
         elif isinstance(e, KeyError):
             return errors.ApiTelethonInvalidIDError()
+        elif isinstance(e, TypeError):
+            return errors.ApiTelethonExpectationError(id, entity_type)
         elif isinstance(e, Exception): # else
-            return errors.ApiTelethonUnexpectedError(e)
+            return errors.ApiTelethonUnexpectedError()
 
 
     @overload
@@ -149,7 +151,7 @@ class TelethonHandlers:
             user = await self._client.get_entity(peer)
 
             if not isinstance(user, User):
-                raise errors.ApiTelethonExpectationError(uid, EntityType.USER)
+                raise TypeError()
 
             if return_with_full:
                 result = (user, await self.get_full_user(user))
@@ -228,7 +230,7 @@ class TelethonHandlers:
             entity = await self._client.get_entity(peer)
 
             if not isinstance(entity, Channel) or not entity.megagroup:
-                raise errors.ApiTelethonExpectationError(cid, EntityType.MEGAGROUP)
+                raise TypeError()
 
             result = (entity, await self.get_full_chat(entity)) if return_with_full else entity
 
