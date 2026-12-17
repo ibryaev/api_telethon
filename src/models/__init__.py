@@ -1,8 +1,10 @@
-from .api_requests import RequestBase, RequestID, RequestGetEntity
+from .api_requests import (
+    RequestId, RequestUsername, RequestIdUnion,
+    RequestGetEntity
+)
 
 
 __all__ = (
-    'RequestBase',
-    'RequestID',
+    'RequestId', 'RequestUsername', 'RequestIdUnion',
     'RequestGetEntity',
 )
