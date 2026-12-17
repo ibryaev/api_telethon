@@ -5,9 +5,12 @@ from fastapi import APIRouter, HTTPException
 
 from config import API_VERSION, API_TITLE, API_DESCRIPTION, API_GIT_REMOTE_URL
 from singleton import get_tl
-from models import RequestGetEntity, RequestID
+from models import (
+    RequestId, RequestUsername, RequestIdUnion,
+    RequestGetEntity
+)
 from typedefs import (
-    UserUsername, ChatId,
+    UserUsername, ChatId, ChatUsername,
     ResultInt, ResultStr,# ResultBool,
     ResultDict, ResultListStr,
     ResultDictPing
@@ -67,8 +70,8 @@ async def get_user(request: RequestGetEntity) -> ResultDict:
     """
     try:
         tl = get_tl()
-
         uid = request.id
+
         if isinstance(uid, UserUsername):
             uid = utils.clear_username(uid)
 
@@ -94,9 +97,11 @@ async def get_chat(request: RequestGetEntity) -> ResultDict:
     """
     try:
         tl = get_tl()
-
         сid = request.id
-        if isinstance(сid, ChatId):
+
+        if isinstance(сid, ChatUsername):
+            сid = utils.clear_username(сid)
+        elif isinstance(сid, ChatId):
             сid = utils.shifted_cid(сid)
 
         chat = await tl.get_chat(сid, return_with_full=False)
@@ -116,17 +121,13 @@ async def get_chat(request: RequestGetEntity) -> ResultDict:
 
 
 @router.post('/get_id')
-async def get_id(request: RequestID) -> ResultInt:
+async def get_id(request: RequestUsername) -> ResultInt:
     """
     Instead of a user's username, returns only their ID.
     """
     try:
         tl = get_tl()
-
-        uid = request.id
-        if isinstance(uid, UserUsername):
-            uid = utils.clear_username(uid)
-
+        uid = utils.clear_username(request.id)
         user = await tl.get_user(uid, return_with_full=False)
     except Exception as e:
         raise _error(e)
@@ -137,17 +138,13 @@ async def get_id(request: RequestID) -> ResultInt:
         }
 
 @router.post('/get_username')
-async def get_username(request: RequestID) -> ResultStr:
+async def get_username(request: RequestId) -> ResultStr:
     """
     Instead of a user's ID, returns only their username.
     """
     try:
         tl = get_tl()
-
         uid = request.id
-        if isinstance(uid, UserUsername):
-            uid = utils.clear_username(uid)
-
         user = await tl.get_user(uid, return_with_full=False)
     except Exception as e:
         raise _error(e)
@@ -158,14 +155,14 @@ async def get_username(request: RequestID) -> ResultStr:
         }
 
 @router.post('/get_usernames')
-async def get_usernames(request: RequestID) -> ResultListStr:
+async def get_usernames(request: RequestIdUnion) -> ResultListStr:
     """
     Instead of a user's ID or username, returns only their usernames.
     """
     try:
         tl = get_tl()
-
         uid = request.id
+
         if isinstance(uid, UserUsername):
             uid = utils.clear_username(uid)
 
