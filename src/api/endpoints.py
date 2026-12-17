@@ -97,14 +97,14 @@ async def get_chat(request: RequestGetEntity) -> ResultDict:
     """
     try:
         tl = get_tl()
-        сid = request.id
+        cid = request.id
 
-        if isinstance(сid, ChatUsername):
-            сid = utils.clear_username(сid)
-        elif isinstance(сid, ChatId):
-            сid = utils.shifted_cid(сid)
+        if isinstance(cid, ChatUsername):
+            cid = utils.clear_username(cid)
+        elif isinstance(cid, ChatId):
+            cid = utils.shifted_cid(cid)
 
-        chat = await tl.get_chat(сid, return_with_full=False)
+        chat = await tl.get_chat(cid, return_with_full=False)
         chat_dict = chat.to_dict()
 
         if request.integration == 'telethon':
