@@ -8,14 +8,14 @@ from singleton import get_tl
 from models import RequestGetEntity, RequestID
 from typedefs import (
     UserUsername, ChatId,
-    UserAiogram, ChatAiogram,
     ResultInt, ResultStr,# ResultBool,
     ResultDict, ResultListStr,
     ResultDictPing
 )
-from enums import ChatType, SupportedIntegrations
+from enums import SupportedIntegrations
 from errors import ApiTelethonBaseError
 import utils
+import factories
 
 
 router: APIRouter = APIRouter()
@@ -78,17 +78,7 @@ async def get_user(request: RequestGetEntity) -> ResultDict:
         if request.integration == 'telethon':
             result = user_dict if request.return_raw else utils.clear_dict(user_dict)
         elif request.integration == 'aiogram':
-            user_aiogram: UserAiogram = {
-                'id': user.id,
-                'is_bot': user.bot,
-                'first_name': user.first_name,
-                'last_name': user.last_name,
-                'username': user.username,
-                'language_code': user.lang_code,
-                'is_premium': user.premium,
-                'added_to_attachment_menu': user.attach_menu_enabled
-            }
-            result = user_aiogram
+            result = factories.user_aiogram(user)
     except Exception as e:
         raise _error(e)
     else:
@@ -115,17 +105,7 @@ async def get_chat(request: RequestGetEntity) -> ResultDict:
         if request.integration == 'telethon':
             result = chat_dict if request.return_raw else utils.clear_dict(chat_dict)
         elif request.integration == 'aiogram':
-            chat_aiogram: ChatAiogram = {
-                'id': chat.id,
-                'type': ChatType.SUPERGROUP,
-                'title': chat.title,
-                'username': chat.username,
-                'first_name': None,
-                'last_name': None,
-                'is_forum': chat.forum,
-                'is_direct_messages': False
-            }
-            result = chat_aiogram
+            result = factories.chat_aiogram(chat)
     except Exception as e:
         raise _error(e)
     else:
