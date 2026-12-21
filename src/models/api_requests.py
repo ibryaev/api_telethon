@@ -3,18 +3,11 @@ from typing import Generic, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from typedefs import (
-    UserId, ChatId,
-    UserUsername, ChatUsername,
-    UserIdUnion, ChatIdUnion
-)
+from typedefs import Id, Username, IdOrUsername
 from enums import SupportedIntegrations
 
 
-T = TypeVar(
-    'T',
-    bound=UserId | ChatId | UserUsername | ChatUsername
-)
+T = TypeVar('T', bound=Id | Username)
 
 
 class RequestBase(BaseModel):
@@ -24,11 +17,11 @@ class RequestIdBase(RequestBase, Generic[T]):
     id: T
 
 
-RequestId = RequestIdBase[UserId | ChatId]
-RequestUsername = RequestIdBase[UserUsername | ChatUsername]
+RequestId = RequestIdBase[Id]
+RequestUsername = RequestIdBase[Username]
 
 class RequestIdUnion(RequestBase):
-    id: UserIdUnion | ChatIdUnion = Field(alias='id-or-username')
+    id: IdOrUsername = Field(alias='id-or-username')
 
 class RequestGetEntity(RequestIdUnion):
     integration: SupportedIntegrations
