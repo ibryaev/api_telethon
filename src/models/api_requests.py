@@ -32,4 +32,4 @@ class RequestIdUnion(RequestBase):
 
 class RequestGetEntity(RequestIdUnion):
     integration: SupportedIntegrations
-    return_raw: bool
+    return_raw: bool = Field(alias='return-raw')
