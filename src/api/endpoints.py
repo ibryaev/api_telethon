@@ -10,7 +10,9 @@ from models import (
     RequestGetEntity
 )
 from typedefs import (
-    UserUsername, ChatId, ChatUsername,
+    UserUsername,
+    ChatId, ChatUsername,
+    UserIdUnion, ChatIdUnion,
     ResultInt, ResultStr,# ResultBool,
     ResultDict, ResultListStr,
     ResultDictPing
@@ -40,7 +42,7 @@ def _error(e: ApiTelethonBaseError | Exception) -> HTTPException | Exception:
 @router.get('/')
 def ping_server() -> ResultDictPing:
     """
-    Check API status.
+    Get API hosting info.
     """
     return ResultDictPing(
         version=API_VERSION,
@@ -70,7 +72,7 @@ async def get_user(request: RequestGetEntity) -> ResultDict:
     """
     try:
         tl = get_tl()
-        uid = request.id
+        uid: UserIdUnion = request.id
 
         if isinstance(uid, UserUsername):
             uid = utils.clear_username(uid)
@@ -97,7 +99,7 @@ async def get_chat(request: RequestGetEntity) -> ResultDict:
     """
     try:
         tl = get_tl()
-        cid = request.id
+        cid: ChatIdUnion = request.id
 
         if isinstance(cid, ChatUsername):
             cid = utils.clear_username(cid)
