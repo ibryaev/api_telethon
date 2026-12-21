@@ -1,3 +1,4 @@
+from .telegram import Id, Username, IdOrUsername
 from .users import UserId, UserUsername, UserIdUnion
 from .chats import ChatId, ChatUsername, ChatIdUnion
 
@@ -12,6 +13,7 @@ from .api_results import (
 )
 
 __all__ = (
+    'Id', 'Username', 'IdOrUsername',
     'UserId', 'UserUsername', 'UserIdUnion',
     'ChatId', 'ChatUsername', 'ChatIdUnion',
     'Proxy',
