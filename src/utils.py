@@ -4,12 +4,12 @@ from datetime import datetime, date
 
 if TYPE_CHECKING:
     from typedefs import (
-        UserUsername,
+        Username,
         ChatId
     )
 
 
-def clear_username(username: UserUsername) -> UserUsername:
+def clear_username(username: Username) -> Username:
     """
     Clears the *username* from '@'.
     """
