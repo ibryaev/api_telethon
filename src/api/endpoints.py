@@ -125,36 +125,44 @@ async def get_chat(request: RequestGetEntity) -> ResultDict:
 @router.post('/get_id')
 async def get_id(request: RequestUsername) -> ResultInt:
     """
-    Instead of a user's username, returns only their ID.
+    Instead of a entity's username, returns only their ID.
     """
+    tl = get_tl()
+    username = utils.clear_username(request.id)
+
     try:
-        tl = get_tl()
-        uid = utils.clear_username(request.id)
-        user = await tl.get_user(uid, return_with_full=False)
+        entity = await tl.get_user(username, return_with_full=False)
     except Exception as e:
-        raise _error(e)
-    else:
-        return {
-            'version': API_VERSION,
-            'result': user.id
-        }
+        try:
+            entity = await tl.get_chat(username, return_with_full=False)
+        except Exception as e:
+            raise _error(e)
+
+    return {
+        'version': API_VERSION,
+        'result': entity.id
+    }
 
 @router.post('/get_username')
 async def get_username(request: RequestId) -> ResultStr:
     """
-    Instead of a user's ID, returns only their username.
+    Instead of a entity's ID, returns only their username.
     """
+    tl = get_tl()
+    id = request.id
+
     try:
-        tl = get_tl()
-        uid = request.id
-        user = await tl.get_user(uid, return_with_full=False)
+        entity = await tl.get_user(id, return_with_full=False)
     except Exception as e:
-        raise _error(e)
-    else:
-        return {
-            'version': API_VERSION,
-            'result': user.username
-        }
+        try:
+            entity = await tl.get_chat(utils.shifted_cid(id), return_with_full=False)
+        except Exception as e:
+            raise _error(e)
+
+    return {
+        'version': API_VERSION,
+        'result': entity.username
+    }
 
 @router.post('/get_usernames')
 async def get_usernames(request: RequestIdUnion) -> ResultListStr:
