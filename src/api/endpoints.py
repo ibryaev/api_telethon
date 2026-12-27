@@ -68,7 +68,7 @@ def supported_integrations() -> ResultListStr:
 @router.post('/get_user')
 async def get_user(request: RequestGetEntity) -> ResultDict:
     """
-    Find user by his ID or username. Can return telethon user object or aiogram user object, depending on request.return_type.
+    Find user by his ID or username. Can return telethon user object or aiogram user object, depending on :data:`RequestGetEntity.integration`.
     """
     try:
         tl = get_tl()
@@ -95,7 +95,7 @@ async def get_user(request: RequestGetEntity) -> ResultDict:
 @router.post('/get_chat')
 async def get_chat(request: RequestGetEntity) -> ResultDict:
     """
-    Find supergroup by his ID or username. Can return telethon channel object or aiogram chat object, depending on request.return_type.
+    Find supergroup by his ID or username. Can return telethon channel object or aiogram chat object, depending on :data:`RequestGetEntity.integration`.
     """
     try:
         tl = get_tl()
