@@ -39,7 +39,6 @@ async def lifespan(app: FastAPI):
     )
     set_th(th)
 
-    load_dotenv()
     await th.start()
     yield
     await th.disconnect()
@@ -56,6 +55,7 @@ app.include_router(router)
 
 
 if __name__ == '__main__':
+    load_dotenv()
     run(
         app='main:app',
         host=API_ADDRESS,
