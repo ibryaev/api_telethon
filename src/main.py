@@ -16,7 +16,7 @@ from config import (
 )
 from telethon_handlers import TelethonHandlers
 from api import router
-from singleton import set_tl
+from singleton import set_th
 
 
 @asynccontextmanager
@@ -31,15 +31,15 @@ async def lifespan(app: FastAPI):
         if PROXY_USERNAME: proxy['username'] = PROXY_USERNAME # type: ignore[index] # proxy IS a dict[str, str | int]
         if PROXY_PASSWORD: proxy['password'] = PROXY_PASSWORD # type: ignore[index] # proxy IS a dict[str, str | int]
 
-    tl = TelethonHandlers(
+    th = TelethonHandlers(
         api_id=TELEGRAM_API_ID,
         api_hash=TELEGRAM_API_HASH,
         proxy=proxy
     )
-    set_tl(tl)
-    await tl.start()
+    set_th(th)
+    await th.start()
     yield
-    await tl.disconnect()
+    await th.disconnect()
 
 
 app = FastAPI(
