@@ -9,7 +9,8 @@ from .api_results import (
     Result,
     ResultInt, ResultStr,# ResultBool,
     ResultDict, ResultListStr,
-    ResultDictPing
+    ResultDictPing,
+    ResultNone
 )
 
 __all__ = (
@@ -22,4 +23,5 @@ __all__ = (
     'ResultInt', 'ResultStr',# 'ResultBool',
     'ResultDict', 'ResultListStr',
     'ResultDictPing',
+    'ResultNone',
 )
