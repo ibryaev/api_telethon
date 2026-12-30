@@ -15,7 +15,7 @@ from config import (
     API_ADDRESS, API_PORT, API_ROOT_PATH, API_VERSION,
     API_TITLE, API_DESCRIPTION, API_GIT_REMOTE_URL
 )
-from telethon_handlers import TelethonHandlers
+from client import TelethonHandlers
 from api import router
 from singleton import set_th
 

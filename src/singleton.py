@@ -2,7 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from telethon_handlers import TelethonHandlers
+    from client import TelethonHandlers
 
 
 _th: TelethonHandlers | None = None
