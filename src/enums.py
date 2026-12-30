@@ -9,6 +9,9 @@ class EntityType(StrEnum):
     MESSAGE = 'Message'
 
 class ChatType(StrEnum):
+    """
+    Source: https://docs.aiogram.dev/en/latest/api/enums/chat_type.html
+    """
     PRIVATE = 'private'
     GROUP = 'group'
     SUPERGROUP = 'supergroup'
