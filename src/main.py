@@ -7,6 +7,7 @@ if TYPE_CHECKING:
     from typedefs import Proxy
 
 from fastapi import FastAPI
+from dotenv import load_dotenv
 
 from config import (
     TELEGRAM_API_ID, TELEGRAM_API_HASH,
@@ -37,6 +38,8 @@ async def lifespan(app: FastAPI):
         proxy=proxy
     )
     set_th(th)
+
+    load_dotenv()
     await th.start()
     yield
     await th.disconnect()
