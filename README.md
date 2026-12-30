@@ -1,48 +1,40 @@
-# api_telethon
+# API Telethon
 
-Лёгкая REST API на FastAPI для получения информации о пользователях Telegram через Telethon.
+Lightweight REST API written in FastAPI for receiving data about Telegram users via Telethon.
 
-## Возможности
+## Features
 
-* Получение полной или частичной информации о пользователе по username или ID.
-* Возврат данных в формате, готовом для распаковки в [`aiogram.types.User`](https://docs.aiogram.dev/en/latest/api/types/user.html).
-* Кэширование: базовая/полная информация об учётной записи, связи ID <-> username. Плюс освобождение кэша, если он забит.
+* Receive full or partial data about user providing their username or ID.
+* Integrations with telethon and aiogram, that returns their types models.
+* Cache.
 * Async/await.
-* Возможность проксировать трафик (SOCKS5).
+* Ability to proxy traffic using SOCKS5.
+* PEP484 (mypy).
 
-## Требования
+## Requirements
 
-* Python 3.14. Будет ли работать на других версиях - неизвестно.
-* Linux. Будет ли работать на Windows - неизвестно.
-* Аккаунт Telegram.
+* Python 3.14. Not tested on other versions.
+* Linux. Not tested on other OSs.
+* Telegram account.
 
-## Установка
+## Download
 
-1. Клонирование репозитория, создание вирутального окружения и установка зависимостией:
-```sh
-git clone https://codeberg.org/ourempirecommunity/api_telethon
-cd api_telethon
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+1. Create Telegram app:
+
+    * Go into https://my.telegram.org.
+    * Login.
+    * Go into "Development tools".
+    * Create app and copy `app_id`, `api_hash`.
+
+2. Initialize, download requirements, configure:
+
+Before start configuring it is recommended to read [config file](src/config.py).
+
 ```
-
-2. Создание приложения Telegram:
-    - Нужно зайти на https://my.telegram.org.
-    - Залогиниться по номеру телефона.
-    - Перейти в раздел "API development tools".
-    - Создать приложение, заполнив анкету, и скопировать параметры `API_ID`и `API_HASH`.
-
-## Запуск
-
-Перед запуском нужно заполнить настройки в файле окружения переменных:
-```sh
+git clone https://github.com/ibryaev/api_telethon; cd api_telethon
+python3 -m venv .venv; source .venv/bin/activate
+pip install -r requirements.txt
 nano example.env; mv example.env .env
 ```
-Назначение каждой переменной написано в [конфиге](src/config.py).
 
-Когда всё готово, запустить главный файл:
-```sh
-python src/main.py
-```
-При первом запуске Telethon запросит номер телефона и код подтверждения из Telegram. Это стандартная процедура со стороны самого Telegram'а. После успешной авторизации будет создан файл сессии `telethon.session`, и повторный ввод не потребуется. НИКОМУ НЕ ПЕРЕДАВАЙТЕ ФАЙЛ СЕССИ, ОН НЕ ПРОСТО ТАК УПОМЯНУТ В `.gitignore`!!!
+3. Done, you can run app: `python3 src/main.py`.
