@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING, Any, overload
 from datetime import datetime, date
 
 if TYPE_CHECKING:
+    from telethon.types import User, Channel # type: ignore[import-untyped]
     from typedefs import (
         Username,
         ChatId
@@ -31,6 +32,17 @@ def shifted_cid(cid: ChatId) -> ChatId:
     short_id = str(cid).replace("-100", "")
     shift = int(-1 * pow(10, len(short_id) + 2))
     return shift - cid
+
+def extract_username(entity: User | Channel) -> Username | None:
+    """
+    Extract the an username from telethon entity object.
+    """
+    if entity.username:
+        return entity.username
+    elif entity.usernames:
+        return entity.usernames[0].username
+    else:
+        return None
 
 
 @overload
